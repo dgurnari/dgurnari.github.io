@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Krillion Wrapped</title>
+<style>
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff;overflow:hidden;
+ font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;user-select:none;
+ transition:background .6s}
+#bars{position:absolute;top:calc(10px + var(--st));left:14px;right:14px;display:flex;gap:4px;z-index:5}
+#bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+#bars i b{display:block;height:100%;width:0;background:#fff}
+#bars i.on b{width:100%}
+#stage{position:absolute;inset:0;padding:calc(54px + var(--st)) 24px calc(30px + var(--sb));
+ display:flex;flex-direction:column;justify-content:center;gap:16px;overflow-y:auto}
+#stage>*{flex:none}
+.kicker{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;opacity:.85}
+.big{font-size:clamp(3rem,17vw,5.6rem);font-weight:900;line-height:.92;letter-spacing:-.035em}
+.mid{font-size:clamp(1.8rem,9vw,2.8rem);font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.sub{font-size:1.05rem;line-height:1.4;opacity:.92}
+.emo{font-size:2.2rem;letter-spacing:.05em}
+.hint{font-size:.8rem;opacity:.6;margin-top:6px}
+.fade>*{opacity:0;transform:translateY(20px);animation:up .6s cubic-bezier(.2,.8,.2,1) forwards}
+.fade>*:nth-child(2){animation-delay:.12s}.fade>*:nth-child(3){animation-delay:.24s}
+.fade>*:nth-child(4){animation-delay:.36s}.fade>*:nth-child(5){animation-delay:.48s}
+.fade>*:nth-child(6){animation-delay:.6s}
+@keyframes up{to{opacity:1;transform:none}}
+.br{display:grid;grid-template-columns:minmax(5.5rem,34%) 1fr auto;gap:10px;align-items:center;margin:9px 0;font-weight:700}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr{height:14px;border-radius:7px;background:rgba(255,255,255,.18);overflow:hidden}
+.fl{height:100%;width:0;border-radius:7px;background:#fff;transition:width 1s cubic-bezier(.2,.8,.2,1) .3s}
+.vl{font-variant-numeric:tabular-nums}
+.card{background:rgba(255,255,255,.14);border-radius:18px;padding:14px 16px}
+.card b{display:block;font-size:1.5rem;font-weight:900}
+.card .sub b{display:inline;font-size:inherit}
+.aw{display:flex;gap:12px;align-items:center;margin:8px 0}.aw span{font-size:1.9rem}
+.aw div{line-height:1.25}.aw small{display:block;opacity:.8}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;border-radius:99px;padding:9px 14px;font:inherit;font-weight:800;color:#fff;
+ background:rgba(255,255,255,.18);cursor:pointer}
+.chip.sel{background:#fff;color:#111}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.15)}
+.stack i{display:block;height:100%}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:1.1rem}
+button.again{align-self:flex-start;border:0;border-radius:99px;padding:12px 22px;font:inherit;
+ font-weight:900;background:#fff;color:#111;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.fade>*{animation:none;opacity:1;transform:none}.fl{transition:none}}
+</style></head><body>
+<div id="app"><div id="bars"></div><div id="stage"></div></div>
+<script>
+const D = {"title": "Shrimpo dimpo", "year": "2026", "n_games": 25, "n_players": 6, "n_scores": 140, "total_points": 43035, "avg_score": 307.4, "first_date": "2026-12-07", "last_date": "2026-12-31", "players": [{"name": "Sofia", "games": 24, "avg": 369.6, "total": 8870, "best": 555, "best_game": 162, "worst": 190, "worst_game": 161, "wins": 9, "stars": 4, "std": 100.8, "avg_hour": 13.57, "standouts": 9, "streak": 19, "tiers": {"⬛": 6, "🫧": 16, "🐟": 42, "🦑": 58, "🏮": 42, "🌟": 4}, "fav_emoji": "🦑", "best_q": 5, "worst_q": 1, "best_weekday": "Friday", "top": {"player": "Sofia", "game": 147, "q": 2, "emoji": "🏮", "others": "🦑 ⬛ ⬛ ⬛", "value": 3.25, "prompt": "Name two countries that share a land border (like USA, Mexico)", "short": "two countries that share a land border"}}, {"name": "Davide", "games": 25, "avg": 356.2, "total": 8905, "best": 495, "best_game": 158, "worst": 170, "worst_game": 149, "wins": 6, "stars": 0, "std": 73.6, "avg_hour": 13.12, "standouts": 6, "streak": 25, "tiers": {"⬛": 10, "🫧": 15, "🐟": 34, "🦑": 85, "🏮": 31, "🌟": 0}, "fav_emoji": "🦑", "best_q": 5, "worst_q": 2, "best_weekday": "Thursday", "top": {"player": "Davide", "game": 146, "q": 2, "emoji": "🏮", "others": "⬛ 🐟 ⬛ 🐟", "value": 3.0, "prompt": "Name a pro sports team that has won its league championship since 2000", "short": "a pro sports team that has won its league championship since 2000"}}, {"name": "Elizabeth", "games": 24, "avg": 352.9, "total": 8470, "best": 495, "best_game": 167, "worst": 220, "worst_game": 160, "wins": 10, "stars": 0, "std": 72.9, "avg_hour": 13.12, "standouts": 9, "streak": 13, "tiers": {"⬛": 4, "🫧": 13, "🐟": 44, "🦑": 83, "🏮": 24, "🌟": 0}, "fav_emoji": "🦑", "best_q": 3, "worst_q": 2, "best_weekday": "Thursday", "top": {"player": "Elizabeth", "game": 153, "q": 6, "emoji": "🏮", "others": "🐟 ⬛ 🫧", "value": 3.0, "prompt": "Name a fictional restaurant, café, or bar", "short": "a fictional restaurant, café, or bar"}}, {"name": "Francesca", "games": 23, "avg": 262.2, "total": 6030, "best": 385, "best_game": 163, "worst": 120, "worst_game": 165, "wins": 0, "stars": 0, "std": 73.5, "avg_hour": 14.57, "standouts": 2, "streak": 13, "tiers": {"⬛": 16, "🫧": 34, "🐟": 44, "🦑": 53, "🏮": 14, "🌟": 0}, "fav_emoji": "🦑", "best_q": 4, "worst_q": 2, "best_weekday": "Friday", "top": {"player": "Francesca", "game": 163, "q": 1, "emoji": "🏮", "others": "🦑 🫧 🦑 🫧 ⬛", "value": 2.4, "prompt": "Name a Christmas film", "short": "a Christmas film"}}, {"name": "Nick", "games": 19, "avg": 255.8, "total": 4860, "best": 430, "best_game": 158, "worst": 100, "worst_game": 168, "wins": 0, "stars": 0, "std": 88.5, "avg_hour": 15.18, "standouts": 3, "streak": 9, "tiers": {"⬛": 22, "🫧": 18, "🐟": 45, "🦑": 30, "🏮": 18, "🌟": 0}, "fav_emoji": "🐟", "best_q": 1, "worst_q": 6, "best_weekday": "Tuesday", "top": {"player": "Nick", "game": 161, "q": 1, "emoji": "🏮", "others": "🫧 🫧 🫧 🐟 🫧", "value": 2.8, "prompt": "Name a Christmas song or carol", "short": "a Christmas song or carol"}}, {"name": "Michele", "games": 25, "avg": 236.0, "total": 5900, "best": 420, "best_game": 166, "worst": 70, "worst_game": 146, "wins": 1, "stars": 0, "std": 86.3, "avg_hour": 12.29, "standouts": 1, "streak": 25, "tiers": {"⬛": 18, "🫧": 52, "🐟": 44, "🦑": 45, "🏮": 16, "🌟": 0}, "fav_emoji": "🫧", "best_q": 7, "worst_q": 6, "best_weekday": "Thursday", "top": {"player": "Michele", "game": 145, "q": 7, "emoji": "🏮", "others": "⬛ 🦑 🫧 🦑", "value": 2.25, "prompt": "Name an app with at least 100,000 ratings on the App Store (in any country)", "short": "an app with at least 100,000 ratings on the App Store"}}], "avatars": {"Sofia": "🦐", "Davide": "🦑", "Elizabeth": "🐙", "Francesca": "🐟", "Nick": "🐡", "Michele": "🦈"}, "awards": [{"icon": "🌅", "title": "Early bird", "player": "Michele", "detail": "usually plays around 12:17"}, {"icon": "🦉", "title": "Night owl", "player": "Nick", "detail": "usually plays around 15:10"}, {"icon": "🧘", "title": "Mr. Consistent", "player": "Elizabeth", "detail": "scores vary by only ±72.9"}, {"icon": "🎢", "title": "Rollercoaster", "player": "Sofia", "detail": "scores vary by ±100.8"}, {"icon": "🔥", "title": "Longest streak", "player": "Davide", "detail": "25 games in a row"}], "stars": [{"player": "Sofia", "game": 146, "date": "2026-12-08", "q": 7, "prompt": "Name a country with a coastline on the Mediterranean Sea or the Caribbean Sea", "short": "a country with a coastline on the Mediterranean Sea or the Caribbean Sea"}, {"player": "Sofia", "game": 156, "date": "2026-12-18", "q": 4, "prompt": "Name a country with exactly two A’s in its name", "short": "a country with exactly two A’s in its name"}, {"player": "Sofia", "game": 162, "date": "2026-12-24", "q": 5, "prompt": "Name something you apply with a brush", "short": "something you apply with a brush"}, {"player": "Sofia", "game": 168, "date": "2026-12-30", "q": 6, "prompt": "Name something designed for people to lie down on", "short": "something designed for people to lie down on"}], "best_day": {"game": 162, "date": "2026-12-24", "avg": 380.8}, "worst_day": {"game": 157, "date": "2026-12-19", "avg": 235.8}, "best_weekday": {"name": "Thursday", "avg": 341.3}, "worst_weekday": {"name": "Sunday", "avg": 278.3}, "record_high": {"player": "Sofia", "score": 555, "game": 162, "emojis": "🏮🏮🏮🏮🌟🐟🏮"}, "record_low": {"player": "Michele", "score": 70, "game": 146, "emojis": "🫧⬛⬛🫧🫧🐟🫧"}, "top_standouts": [{"player": "Sofia", "game": 147, "q": 2, "emoji": "🏮", "others": "🦑 ⬛ ⬛ ⬛", "value": 3.25, "date": "2026-12-09", "prompt": "Name two countries that share a land border (like USA, Mexico)", "short": "two countries that share a land border"}, {"player": "Davide", "game": 146, "q": 3, "emoji": "🏮", "others": "⬛ 🐟 🫧 🫧", "value": 3.0, "date": "2026-12-08", "prompt": "Name a TV channel for kids", "short": "a TV channel for kids"}, {"player": "Davide", "game": 146, "q": 2, "emoji": "🏮", "others": "⬛ 🐟 ⬛ 🐟", "value": 3.0, "date": "2026-12-08", "prompt": "Name a pro sports team that has won its league championship since 2000", "short": "a pro sports team that has won its league championship since 2000"}, {"player": "Sofia", "game": 163, "q": 7, "emoji": "🏮", "others": "🫧 🫧 🫧 🫧 🫧", "value": 3.0, "date": "2026-12-25", "prompt": "Name a country whose name contains at least 2 letters from the word “snow”.", "short": "a country whose name contains at least 2 letters from the word “snow”."}, {"player": "Elizabeth", "game": 153, "q": 6, "emoji": "🏮", "others": "🐟 ⬛ 🫧", "value": 3.0, "date": "2026-12-15", "prompt": "Name a fictional restaurant, café, or bar", "short": "a fictional restaurant, café, or bar"}], "hardest": [{"game": 160, "q": 2, "avg": 0.4, "emojis": "⬛⬛⬛⬛🐟", "prompt": "Name a fictional couple (like Romeo and Juliet)", "short": "a fictional couple"}, {"game": 148, "q": 7, "avg": 0.5, "emojis": "⬛⬛⬛🫧🫧🫧", "prompt": "Name a game you can play without any equipment", "short": "a game you can play without any equipment"}, {"game": 151, "q": 6, "avg": 1.0, "emojis": "⬛⬛⬛🫧🐟🦑", "prompt": "Name a sport or event scored by height, distance, or accuracy (scoring zones or closest to a target)", "short": "a sport or event scored by height, distance, or accuracy"}], "easiest": [{"game": 158, "q": 2, "avg": 3.8, "emojis": "🦑🏮🏮🏮🏮", "prompt": "Name an app with green in its icon", "short": "an app with green in its icon"}, {"game": 164, "q": 3, "avg": 3.8, "emojis": "🦑🏮🏮🏮🏮", "prompt": "Name an artist or music group from outside the US with at least 500K monthly listeners on Spotify", "short": "an artist or music group from outside the US with at least 500K monthly listeners on Spotify"}, {"game": 155, "q": 3, "avg": 3.6, "emojis": "🦑🦑🏮🏮🏮", "prompt": "Name a city or town that starts with B", "short": "a city or town that starts with B"}], "tier_order": ["⬛", "🫧", "🐟", "🦑", "🏮", "🌟"]};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const av = n => D.avatars[n] || "🦐";
+const nf = n => Number(n).toLocaleString("en-US");
+const dt = s => new Date(s + "T12:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+const bars = (rows, fmt = v => nf(v)) => {
+  const mx = Math.max(...rows.map(r => r.v), 1);
+  return `<div>${rows.map(r => `<div class="br"><span class="nm">${av(r.n)} ${esc(r.n)}</span>
+    <div class="tr"><div class="fl" data-w="${r.v / mx * 100}"></div></div><span class="vl">${fmt(r.v)}</span></div>`).join("")}</div>`;
+};
+const qt = (g, q, p) => p ? `<b>“${esc(p)}”</b>` : `question ${q}`;
+const P = D.players, by = k => [...P].sort((a, b) => b[k] - a[k]);
+const S = [];
+
+S.push({bg:["#0f2027","#2c5364"], h:`<div class="kicker">${esc(D.title)} presents</div>
+  <div class="big">Krillion<br>Wrapped ${esc(D.year)}</div>
+  <div class="sub">${D.n_games} games. ${D.n_players} players. One very serious shrimp obsession.</div>
+  <div class="hint">Tap the right side to continue →</div>`});
+
+S.push({bg:["#4e0a7b","#c21d6b"], h:`<div class="kicker">The big picture</div>
+  <div class="big">${nf(D.total_points)}</div><div class="sub">points scored in total across ${nf(D.n_scores)} daily scores.</div>
+  <div class="sub">That’s an average of <b>${D.avg_score}</b> per player, per day.</div>
+  <div class="hint">${dt(D.first_date)} → ${dt(D.last_date)}</div>`});
+
+S.push({bg:["#134e5e","#71b280"], h:`<div class="kicker">Best day ever</div>
+  <div class="mid">Krillion #${D.best_day.game}</div><div class="sub">${dt(D.best_day.date)} · the group averaged <b>${D.best_day.avg}</b>. Big brains out.</div>
+  <div class="kicker" style="margin-top:14px">Toughest day</div>
+  <div class="mid">Krillion #${D.worst_day.game}</div><div class="sub">${dt(D.worst_day.date)} · only <b>${D.worst_day.avg}</b> on average. Ouch.</div>
+  <div class="hint">Best weekday: ${D.best_weekday.name} (${D.best_weekday.avg}) · Worst: ${D.worst_weekday.name} (${D.worst_weekday.avg})</div>`});
+
+S.push({bg:["#1e3c72","#2a5298"], h:`<div class="kicker">Average score</div>
+  <div class="mid">${av(by("avg")[0].name)} ${esc(by("avg")[0].name)} is the smartest shrimp</div>
+  ${bars(by("avg").map(p => ({n:p.name, v:p.avg})), v => v)}`});
+
+S.push({bg:["#b24592","#f15f79"], h:`<div class="kicker">Daily wins</div>
+  <div class="mid">${esc(by("wins")[0].name)} took the crown ${by("wins")[0].wins}×</div>
+  <div class="sub">Number of days with the highest score of the group.</div>
+  ${bars(by("wins").map(p => ({n:p.name, v:p.wins})))}`});
+
+S.push({bg:["#232526","#414345"], h:`<div class="kicker">Records</div>
+  <div class="card"><div class="kicker">Highest score</div><b>${D.record_high.score} · ${esc(D.record_high.player)}</b>
+   <div class="emo">${D.record_high.emojis}</div><div class="sub">Krillion #${D.record_high.game}</div></div>
+  <div class="card"><div class="kicker">Lowest score</div><b>${D.record_low.score} · ${esc(D.record_low.player)}</b>
+   <div class="emo">${D.record_low.emojis}</div><div class="sub">Krillion #${D.record_low.game}. We don’t talk about it.</div></div>`});
+
+if (D.top_standouts.length) { const t = D.top_standouts[0];
+  S.push({bg:["#f12711","#f5af19"], h:`<div class="kicker">Standout answer of the year</div>
+  <div class="mid">${av(t.player)} ${esc(t.player)}</div>
+  <div class="card"><div class="kicker">Krillion #${t.game} · ${dt(t.date)}</div><div class="sub">${qt(t.game, t.q, t.prompt)}</div></div>
+  <div class="emo">${t.emoji}</div>
+  <div class="sub">while everyone else got <span style="font-size:1.4rem">${t.others}</span></div>
+  <div class="sub">Standout score <b>${t.value > 0 ? "+" : ""}${t.value}</b></div>
+  <div class="hint">Standout = your tier minus the average tier of the others</div>`});
+  S.push({bg:["#ff512f","#dd2476"], h:`<div class="kicker">Standout wins</div>
+  <div class="mid">Who knew the answer nobody else did?</div>
+  ${bars(by("standouts").map(p => ({n:p.name, v:p.standouts})))}`}); }
+
+if (D.stars.length) S.push({bg:["#000428","#004e92"], h:`<div class="kicker">One in a Krillion</div>
+  <div class="big">🌟 × ${D.stars.length}</div>
+  ${D.stars.map(s => `<div class="sub"><b>${av(s.player)} ${esc(s.player)}</b> · #${s.game}<br>${s.prompt ? "“" + esc(s.prompt) + "”" : "question " + s.q}</div>`).join("")}
+  <div class="sub">The rarest answers of all.</div>`});
+
+if (D.hardest.length) {
+  const list = a => a.map(x => `<div class="card"><div class="kicker">#${x.game} · avg tier ${x.avg}</div>
+    <div class="sub">${x.prompt ? "“" + esc(x.prompt) + "”" : "question " + x.q}</div><div class="emo">${x.emojis}</div></div>`).join("");
+  S.push({bg:["#3a1c71","#d76d77"], h:`<div class="kicker">The hardest questions</div><div class="mid">These broke us</div>${list(D.hardest)}`});
+  S.push({bg:["#0f9b0f","#000000"], h:`<div class="kicker">The easiest questions</div><div class="mid">Free points</div>${list(D.easiest)}`}); }
+
+const COL = {"⬛":"#111","🫧":"#7fd6ff","🐟":"#3fa9f5","🦑":"#b36bff","🏮":"#ffb703","🌟":"#fff176"};
+S.push({bg:["#0575e6","#021b79"], h:`<div class="kicker">Your answers</div>
+  <div class="mid">How rare were they?</div>
+  ${P.map(p => { const tot = D.tier_order.reduce((a, e) => a + p.tiers[e], 0) || 1;
+    return `<div><div class="nm" style="margin:6px 0 4px;font-weight:700">${av(p.name)} ${esc(p.name)}</div>
+    <div class="stack">${D.tier_order.map(e => `<i style="width:${p.tiers[e] / tot * 100}%;background:${COL[e]}"></i>`).join("")}</div></div>`; }).join("")}
+  <div class="legend">${D.tier_order.map(e => `<span>${e}</span>`).join("")}<span style="font-size:.8rem;opacity:.7;align-self:center">low → rare</span></div>`});
+
+S.push({bg:["#11998e","#38ef7d"], h:`<div class="kicker">Awards</div><div class="mid">The ${esc(D.title)} awards</div>
+  ${D.awards.map(a => `<div class="aw"><span>${a.icon}</span><div><b>${a.title}: ${av(a.player)} ${esc(a.player)}</b><small>${esc(a.detail)}</small></div></div>`).join("")}`});
+
+S.push({bg:["#5f2c82","#49a09d"], explore:true, h:`<div class="kicker">Your turn</div><div class="mid">Pick a player</div>
+  <div class="chips">${P.map((p, i) => `<button class="chip${i ? "" : " sel"}" data-p="${i}">${av(p.name)} ${esc(p.name)}</button>`).join("")}</div>
+  <div id="pc"></div>`});
+
+S.push({bg:["#0f2027","#2c5364"], again:true, h:`<div class="kicker">That’s a wrap</div>
+  <div class="big">See you in the next Krillion 🦐</div>
+  <div class="sub">${D.n_games} games down. The leaderboard resets… in spirit only.</div>
+  <button class="again" id="again">Replay</button>`});
+
+function card(i) { const p = P[i];
+  return `<div class="grid fade">
+   <div class="card"><div class="kicker">Average</div><b>${p.avg}</b></div>
+   <div class="card"><div class="kicker">Games</div><b>${p.games}</b></div>
+   <div class="card"><div class="kicker">Best</div><b>${p.best}</b><small>#${p.best_game}</small></div>
+   <div class="card"><div class="kicker">Worst</div><b>${p.worst}</b><small>#${p.worst_game}</small></div>
+   <div class="card"><div class="kicker">Daily wins</div><b>${p.wins}</b></div>
+   <div class="card"><div class="kicker">Standouts</div><b>${p.standouts}</b></div>
+   <div class="card"><div class="kicker">Fav emoji</div><b>${p.fav_emoji}</b></div>
+   <div class="card"><div class="kicker">Longest streak</div><b>${p.streak}</b></div>
+   ${p.top ? `<div class="card" style="grid-column:span 2"><div class="kicker">Your finest hour</div><div class="sub">#${p.top.game} · ${p.top.prompt ? "“" + esc(p.top.prompt) + "”" : "question " + p.top.q}<br>${p.top.emoji} while the others got ${p.top.others}</div></div>` : ""}
+   <div class="card" style="grid-column:span 2"><div class="sub" style="white-space:nowrap;font-size:clamp(.78rem,3.9vw,1rem)">💪 Strongest on <b>Q${p.best_q}</b> · 😬 Weakest on <b>Q${p.worst_q}</b></div></div>
+   <div class="card" style="grid-column:span 2"><div class="sub">📅 Best weekday: <b>${esc(p.best_weekday)}</b></div></div>
+  </div>`; }
+
+let cur = 0;
+const app = document.getElementById("app"), stage = document.getElementById("stage"), pb = document.getElementById("bars");
+pb.innerHTML = S.map(() => "<i><b></b></i>").join("");
+function show(n) {
+  cur = Math.max(0, Math.min(S.length - 1, n)); const s = S[cur];
+  app.style.background = `linear-gradient(160deg,${s.bg[0]},${s.bg[1]})`;
+  stage.innerHTML = s.h; stage.classList.add("fade"); stage.scrollTop = 0;
+  [...pb.children].forEach((b, i) => b.classList.toggle("on", i <= cur));
+  requestAnimationFrame(() => requestAnimationFrame(() => stage.querySelectorAll(".fl").forEach(f => f.style.width = f.dataset.w + "%")));
+  if (s.explore) { const pc = document.getElementById("pc"); pc.innerHTML = card(0);
+    stage.querySelectorAll(".chip").forEach(c => c.onclick = e => { e.stopPropagation();
+      stage.querySelectorAll(".chip").forEach(x => x.classList.toggle("sel", x === c)); pc.innerHTML = card(+c.dataset.p); }); }
+  if (s.again) document.getElementById("again").onclick = e => { e.stopPropagation(); show(0); };
+}
+app.addEventListener("click", e => { if (e.target.closest("button")) return;
+  const x = e.clientX - app.getBoundingClientRect().left; show(x < app.clientWidth * .33 ? cur - 1 : cur + 1); });
+let tx = null;
+app.addEventListener("touchstart", e => tx = e.touches[0].clientX, {passive:true});
+app.addEventListener("touchend", e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) { app._sw = Date.now(); show(dx < 0 ? cur + 1 : cur - 1); } }, {passive:true});
+document.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === " ") show(cur + 1); if (e.key === "ArrowLeft") show(cur - 1); });
+show(0);
+</script></body></html>
